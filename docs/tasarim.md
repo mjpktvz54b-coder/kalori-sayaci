@@ -1,0 +1,15 @@
+# Tasarım
+
+**Amaç:** Yemekte birkaç dokunuşla kalori ve makro kaydı tutmak. Tek kullanıcı, iPhone, Türkçe.
+
+**İlk sürüm:** fotoğraf, yazı veya elle ekleme; gramaj düzeltme; favoriler; günlük hedefler; 7 gün, 30 gün, 12 ay geçmişi; gizli repoya otomatik yedek.
+**Sonraya:** Apple Sağlık, sürüşte yakılan kalori.
+
+**Yaklaşımlar**
+- Yalnızca GitHub Pages (seçilen): sunucu yok, kurulumu kolay. Anahtar telefonda durur; harcama limitiyle korunur.
+- Cloudflare: anahtar sunucuda gizli kalır, ama giriş ekranı ve ikinci bir hesap ister.
+
+**Kurallar**
+- İçerik güvenlik politikası yalnızca Anthropic ve GitHub adreslerine bağlantıya izin verir.
+- Eşitlemede aynı kaydın son değişeni kazanır; silinen kayıt iz bırakır, yedekten geri gelmez.
+- Ortalamalar yalnızca kayıt girilen günlere bölünür.
