@@ -91,3 +91,30 @@ export function birlestir(a = [], b = []) {
 }
 export const resimsiz = ({ kucuk, ...o }) => o;
 export const sirala = (l) => [...l].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
+// ---------- Hareket (bisiklet panelinden gelen yakılan enerji) ----------
+// Bağlantı: ?hareket=850&gun=2027-01-02&ad=Seyhan%20Road%20Cycling&id=surus-123
+// Aynı bağlantı iki kez açılırsa aynı id'nin üstüne yazar, toplam ikiye katlanmaz.
+export function hareketOku(arama) {
+  const q = new URLSearchParams(arama);
+  const kcal = Math.round(sayi(q.get("hareket")));
+  const gun = q.get("gun") ?? "";
+  if (!kcal || kcal > 10000 || !/^\d{4}-\d{2}-\d{2}$/.test(gun)) return null;
+  const ad = (q.get("ad") ?? "Sürüş").slice(0, 60);
+  const id = (q.get("id") ?? `${gun}-${ad}`).slice(0, 80);
+  return { gun, kcal, ad, id };
+}
+export function hareketEkle(harita, h) {
+  const gunun = { ...(harita[h.gun] ?? {}) };
+  gunun[h.id] = { kcal: h.kcal, ad: h.ad };
+  return { ...harita, [h.gun]: gunun };
+}
+export function hareketSil(harita, gun, id) {
+  const gunun = { ...(harita[gun] ?? {}) };
+  delete gunun[id];
+  const y = { ...harita, [gun]: gunun };
+  if (!Object.keys(gunun).length) delete y[gun];
+  return y;
+}
+export const gunHareketi = (harita, gun) => Object.entries(harita?.[gun] ?? {}).map(([id, v]) => ({ id, ...v }));
+export const hareketToplami = (harita, gun) => gunHareketi(harita, gun).reduce((t, h) => t + h.kcal, 0);

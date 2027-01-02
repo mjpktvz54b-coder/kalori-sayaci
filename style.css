@@ -96,3 +96,5 @@ details summary{padding:10px 0;font-weight:600;cursor:pointer}details[open]{disp
 .alt{background:var(--pencere);padding:10px 0 calc(env(safe-area-inset-bottom) + 16px)}
 .grafik text{paint-order:stroke;stroke:var(--pencere);stroke-width:4px}
 .grafik{isolation:isolate}
+.hareket{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 0}
+.kucuk-dugme{width:32px;height:32px}

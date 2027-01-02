@@ -27,3 +27,18 @@ test("cevap temizliği", () => {
   const c = H.cevabiDuzelt({ kalemler: [{ ad: "Pilav", gram: 150.4, kcal: -5, protein: 4.26, guven: "dusuk" }, { ad: "" }], ogun: "Brunch" });
   assert.equal(c.kalemler.length, 1); assert.equal(c.kalemler[0].kcal, 0); assert.equal(c.kalemler[0].p, 4.3); assert.equal(c.kalemler[0].emin, false); assert.equal(c.tur, null);
 });
+
+import { hareketOku, hareketEkle, hareketSil, hareketToplami } from "../js/hesap.js";
+test("hareket bağlantısı okunur, aynı sürüş iki kez eklenmez", () => {
+  const h = hareketOku("?hareket=850&gun=2027-01-02&ad=Seyhan%20Road%20Cycling&id=s1");
+  assert.deepEqual(h, { gun: "2027-01-02", kcal: 850, ad: "Seyhan Road Cycling", id: "s1" });
+  let m = hareketEkle({}, h);
+  m = hareketEkle(m, h);
+  assert.equal(hareketToplami(m, "2027-01-02"), 850);
+  m = hareketEkle(m, { ...h, id: "s2", kcal: 300 });
+  assert.equal(hareketToplami(m, "2027-01-02"), 1150);
+  m = hareketSil(m, "2027-01-02", "s1");
+  assert.equal(hareketToplami(m, "2027-01-02"), 300);
+  assert.equal(hareketOku("?hareket=abc&gun=2027-01-02"), null);
+  assert.equal(hareketOku("?hareket=500"), null);
+});

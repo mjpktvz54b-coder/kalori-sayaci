@@ -90,13 +90,18 @@ const satir = (o, alt, tikla) => h("button", { class: "satir", onclick: tikla },
 async function bugunSayfasi() {
   const o = (await canli("ogunler")).filter((x) => H.gunAnahtari(x.zaman) === gun).sort((a, b) => a.zaman - b.zaman);
   const t = H.ogunlerToplami(o), hd = hedefler();
+  const hareket = H.gunHareketi(ayar.al("hareket", {}), gun), ek = hareket.reduce((a, x) => a + x.kcal, 0);
   const kay = (n) => () => { gun = H.gunKaydir(gun, n); ciz(); };
   return [
     h("header", { class: "gun" }, h("button", { class: "yuvarlak", "aria-label": "Önceki gün", onclick: kay(-1) }, ikon(I.geri)),
       h("div", {}, h("h1", {}, gunAdi(gun)), h("p", {}, tarih(gun, { weekday: "long", day: "numeric", month: "long" }))),
       h("button", { class: "yuvarlak", "aria-label": "Sonraki gün", disabled: gun >= bugun(), onclick: kay(1) }, ikon(I.ileri))),
-    h("section", { class: "cam ozet" }, halka(t.kcal, hd.kcal),
+    h("section", { class: "cam ozet" }, halka(t.kcal, hd.kcal ? hd.kcal + ek : 0),
       h("div", { class: "makrolar" }, makro("Protein", "p", t.p, hd.p), makro("Karbonhidrat", "k", t.k, hd.k), makro("Yağ", "y", t.y, hd.y))),
+    hareket.length > 0 && h("section", { class: "cam liste" }, h("h2", {}, "Hareket", h("span", {}, `+${say(ek)} kcal`)),
+      hareket.map((x) => h("div", { class: "hareket" }, h("span", {}, x.ad), h("b", {}, `${say(x.kcal)} kcal`),
+        h("button", { class: "yuvarlak kucuk-dugme", "aria-label": `${x.ad} hareketini kaldır`, onclick: () => { ayar.koy("hareket", H.hareketSil(ayar.al("hareket", {}), gun, x.id)); ciz(); } }, ikon(I.kapat)))),
+      hd.kcal > 0 && h("p", { class: "kucuk" }, `Bugünün hedefi hareketle birlikte ${say(hd.kcal + ek)} kcal.`)),
     !ayar.al("anahtar") && h("section", { class: "cam ipucu" }, h("p", {}, "Fotoğraftan tahmin için API anahtarını gir. Elle eklemek için anahtar gerekmez."), h("button", { class: "dugme", onclick: () => git("ayar") }, "Ayarlar'ı aç")),
     ...H.TURLER.map((tur) => [tur, o.filter((x) => x.tur === tur)]).filter(([, l]) => l.length).map(([tur, l]) =>
       h("section", { class: "cam liste" }, h("h2", {}, tur, h("span", {}, `${say(H.ogunlerToplami(l).kcal)} kcal`)), l.map((x) => satir(x, saat(x.zaman), () => ogunAc(x))))),
@@ -349,4 +354,14 @@ document.addEventListener("visibilitychange", () => {
 });
 addEventListener("online", esitVeYenile);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+// Bisiklet panelinden gelen sürüş enerjisi: kaydet, o güne geç, adresi temizle.
+{
+  const gelen = H.hareketOku(location.search);
+  if (gelen) {
+    ayar.koy("hareket", H.hareketEkle(ayar.al("hareket", {}), gelen));
+    gun = gelen.gun;
+    history.replaceState(null, "", location.pathname);
+    setTimeout(() => mesaj(`${gelen.ad}: ${say(gelen.kcal)} kcal hareket eklendi.`), 300);
+  }
+}
 ciz(); surumBak(); esitVeYenile();
